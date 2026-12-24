@@ -32,7 +32,8 @@ try {
 
 const dialogLocale = () => document.documentElement.lang === "ru" ? "ru" : "en";
 contextBridge.exposeInMainWorld("__aimDesktop", {
-  skins: {
+  // linux-web-engine-v1: downloaded skins and the updater are for the Windows engine and installer.
+  skins: process.platform === "linux" ? undefined : {
     list: retry => ipcRenderer.invoke("aim:skins:list", retry),
     preview: id => ipcRenderer.invoke("aim:skins:preview", id),
     download: id => ipcRenderer.invoke("aim:skins:change","download",id),
@@ -45,7 +46,7 @@ contextBridge.exposeInMainWorld("__aimDesktop", {
     }
   },
   // From release 1.3.0: in-app updater (release-updates.js) and VALORANT settings import (valorant-import-ipc.js).
-  updates: process.platform === "darwin" ? undefined : { // mac-engine-v1: it installs Windows releases
+  updates: ["darwin", "linux"].includes(process.platform) ? undefined : { // mac-engine-v1: it installs Windows releases
     state: () => ipcRenderer.invoke("aim:updates:state"),
     check: () => ipcRenderer.invoke("aim:updates:check"),
     directory: () => ipcRenderer.invoke("aim:updates:directory", dialogLocale()),

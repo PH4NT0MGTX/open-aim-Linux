@@ -345,6 +345,7 @@ async function prepare(app, progress, signal) {
     home, nativeDir, packaged: app.isPackaged, appVersion: require("./package.json").version,
     reserved: reservedIds(__dirname, nativeDir), progress, signal
   });
+  if (app.isPackaged && process.platform === "linux") return refresh(); // linux-web-engine-v1: they need the Windows engine
   try {
     await library.start();
   } catch (error) {

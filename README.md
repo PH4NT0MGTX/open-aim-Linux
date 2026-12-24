@@ -198,9 +198,12 @@ and [docs/scenario-format.md](docs/scenario-format.md).
 
 ### Linux
 
-From source only, no Wine: `npm run start:linux` instead of `npm start`. Rounds play in the built-in web engine (WebGL 2),
+No Wine. From source: `npm run start:linux` instead of `npm start`. Rounds play in the built-in web engine (WebGL 2),
 so the parts that need the Windows engine are missing: Cypher's abilities, the skins in `CustomSkins/` and watching runs.
 Settings and history are saved in `test-data/`.
+
+`npm run build:linux` makes `app/dist/openVaim-linux-x64.AppImage`: one file with the whole game, no install or downloads.
+It saves to `~/.config/AimTrainer` and does not update itself.
 
 Port 8000 taken? Start it with `--port=8001`.
 
