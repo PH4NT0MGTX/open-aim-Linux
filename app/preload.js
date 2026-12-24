@@ -64,7 +64,8 @@ contextBridge.exposeInMainWorld("__aimDesktop", {
   },
   fullscreen: () => ipcRenderer.send("aim:fullscreen"),
   // native-round-v1 (native-round.js / native-round-ui.js): rounds in the native engine.
-  native: {
+  // linux-web-engine-v1: the engine is a Windows program; without this bridge the page plays rounds in the web engine.
+  native: process.platform === "linux" ? undefined : {
     state: () => ipcRenderer.invoke("aim:native:state"),
     warm: () => ipcRenderer.invoke("aim:native:warm"),
     load: (doc, brief, storage) => ipcRenderer.invoke("aim:native:load", doc, brief, storage),

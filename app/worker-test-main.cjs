@@ -6,6 +6,8 @@ const sourceProfile=path.join(root,'test-data/AimTrainer'),targetProfile=path.jo
 // build.extraMetadata.main). Installed: no test profile, no "Worker Test" title; main.js then uses
 // %APPDATA%\AimTrainer and port 8000 like 1.3.0 (upgrade-safety-v1).
 const PACKAGED=require('electron').app.isPackaged;
+// linux-web-engine-v1: Linux players start this file from source (npm run start:linux), so it hides the test badge and test keys too.
+const RELEASE_UI=PACKAGED||process.platform==='linux';
 // release-no-test-keys-v1: installed builds ignore the test-only switches (DevTools probe, Godot native display).
 if(PACKAGED){delete process.env.AIM_WORKER_PROBE;delete process.env.AIM_NATIVE_RENDER;}
 if(!PACKAGED&&!fs.existsSync(targetProfile)){
@@ -53,7 +55,7 @@ fs.readFileSync=function(file,...args){
  // release-no-dev-tools-v1 (14 Nov 2026): installed build only. No green "WORKER TEST · FPS · display paced ·
  // F8 · culling · F9 · smooth aim" badge, no F8 (pacing) / F9 (map culling) test keys. The Video settings rows
  // (smooth aim, map culling, frame limit) still work. Worker Test from source keeps all of it.
- if(PACKAGED&&typeof file==='string'&&/site[\\/]local[\\/]threaded-game-bridge\.mjs$/.test(file)){
+ if(RELEASE_UI&&typeof file==='string'&&/site[\\/]local[\\/]threaded-game-bridge\.mjs$/.test(file)){
   let s=Buffer.isBuffer(value)?value.toString():value;
   for(const [from,to] of [
    ["pointerEvents:'none'});host.appendChild(badge);","pointerEvents:'none',display:'none'});host.appendChild(badge);"],
@@ -64,7 +66,7 @@ fs.readFileSync=function(file,...args){
  }
  // release-no-slowmo-v1: installed build only. The recording slow-mo (V / F6 / F7 / F10 / F11 in a round = 0.5x
  // game speed, Shift = "0.5x" label) is never installed, so the clock stays at 1x and V reaches the game.
- if(PACKAGED&&typeof file==='string'&&/site[\\/]local[\\/]recording-clock\.mjs$/.test(file)){
+ if(RELEASE_UI&&typeof file==='string'&&/site[\\/]local[\\/]recording-clock\.mjs$/.test(file)){
   let s=Buffer.isBuffer(value)?value.toString():value;
   assert.equal(s.split('installRecordingKeys();').length-1,1,'release slow-mo patch');
   s=s.replace('installRecordingKeys();','/* release-no-slowmo-v1 */');
@@ -139,7 +141,7 @@ if(process.env.AIM_NATIVE_RENDER==='1'){
 // cross-origin isolated) and the bridge keeps posting one message per mouse event.
 app.commandLine.appendSwitch('enable-features','SharedArrayBuffer');
 app.on('browser-window-created',(_event,win)=>{
- if(!PACKAGED)win.webContents.on('page-title-updated',event=>{event.preventDefault();win.setTitle('openVaim — Worker Test')});
+ if(!RELEASE_UI)win.webContents.on('page-title-updated',event=>{event.preventDefault();win.setTitle('openVaim — Worker Test')});
  if(process.env.AIM_WORKER_PROBE==='1'){
   win.webContents.on('console-message',event=>console.log('PAGE',event.level,event.message));
   let busy=false,last=0;const command=path.join(root,'previews/worker-test/probe-command.js'),response=path.join(root,'previews/worker-test/probe-response.json');

@@ -46,3 +46,6 @@ Desktop.ini
 /skin-update-report.json
 /.skin-updates/
 /.skin-feed-dev/
+
+# Player data when run from source (settings, history, backups)
+/test-data/

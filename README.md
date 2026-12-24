@@ -196,6 +196,12 @@ npm start
 `npm run build` makes the installer. On a Mac, `OPENVAIM_MANIFEST=<the release's openVaim-manifest.json> npm run build:mac` makes the app. More in [docs/architecture.md](docs/architecture.md)
 and [docs/scenario-format.md](docs/scenario-format.md).
 
+### Linux
+
+From source only, no Wine: `npm run start:linux` instead of `npm start`. Rounds play in the built-in web engine (WebGL 2),
+so the parts that need the Windows engine are missing: Cypher's abilities, the skins in `CustomSkins/` and watching runs.
+Settings and history are saved in `test-data/`.
+
 Port 8000 taken? Start it with `--port=8001`.
 
 ## Code signing policy
