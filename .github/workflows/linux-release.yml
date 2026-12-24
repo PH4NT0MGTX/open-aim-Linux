@@ -1,0 +1,43 @@
+name: Linux release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: linux-web-engine
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/native/
+            !/CustomSkins/
+            !/docs/images/
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - name: Build
+        working-directory: app
+        run: |
+          npm ci
+          npm run build:linux
+      - name: Publish
+        working-directory: app
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          version=$(node -p 'require("./package.json").version')
+          gh release create "v$version-linux.${{ github.run_number }}" dist/openVaim-linux-x64.AppImage \
+            --target linux-web-engine \
+            --title "openVaim $version for Linux" \
+            --notes "Unofficial Linux build, no Wine needed. Make the file executable, then open it."
